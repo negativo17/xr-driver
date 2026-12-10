@@ -1,12 +1,12 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 9e20b40..175826e 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -47,19 +47,6 @@ pkg_check_modules(JSONC REQUIRED json-c)
+@@ -49,20 +49,6 @@
  pkg_check_modules(CURL REQUIRED libcurl)
  pkg_check_modules(LIBWAYLAND_CLIENT REQUIRED wayland-client)
  
 -execute_process(COMMAND git submodule update --init
+-                    modules/RayNeo-Air-3S-Pro-OpenVR
 -                    modules/xrealInterfaceLibrary
 -                    modules/xrDeviceKit
 -                    modules/xrealAirDeviceKit

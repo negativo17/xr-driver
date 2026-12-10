@@ -19,20 +19,23 @@
 # modules/xrealOneDeviceKit/modules/xreal_one_driver
 %global commit7 3e912315ec16e94e9a47688770d649cfef293624
 %global shortcommit7 %(c=%{commit7}; echo ${c:0:7})
+# modules/RayNeo-Air-3S-Pro-OpenVR
+%global commit8 1e934369bcdcf69995b215d985bfa4dd3c2c66ef
+%global shortcommit8 %(c=%{commit8}; echo ${c:0:7})
 
 # Prebuilt vendor SDKs and their dependencies are private to the driver
 %global __provides_exclude_from ^%{_libdir}/%{name}/.*$
-%global __requires_exclude ^lib(carina_vio|glasses|GlassSDK|RayNeoXRMiniSDK|opencv_[a-z0-9]+)\\.so.*$
+%global __requires_exclude ^lib(carina_vio|glasses|GlassSDK|opencv_[a-z0-9]+)\\.so.*$
 
 # Ninja fails as the Cargo built library is not declared as a byproduct
 %undefine _cmake_generator
 
 Name:           xr-driver
-Version:        2.11.9
-Release:        3%{?dist}
+Version:        2.12.1
+Release:        1%{?dist}
 Summary:        User space driver for XR glasses
-# The VITURE, Rokid and TCL/RayNeo SDKs are prebuilt binaries, each under its
-# own proprietary license.
+# The VITURE and Rokid SDKs are prebuilt binaries, each under its own
+# proprietary license.
 License:        GPL-3.0-or-later AND MIT AND (BSD-3-Clause OR GPL-3.0-only OR HIDAPI)
 URL:            https://github.com/wheaney/XRLinuxDriver
 # Vendor SDKs are only available for these architectures:
@@ -46,10 +49,11 @@ Source4:        https://github.com/xioTechnologies/Fusion/archive/%{commit4}.tar
 Source5:        https://github.com/wheaney/xrealAirDeviceKit/archive/%{commit5}.tar.gz#/xrealAirDeviceKit-%{shortcommit5}.tar.gz
 Source6:        https://github.com/wheaney/xrealOneDeviceKit/archive/%{commit6}.tar.gz#/xrealOneDeviceKit-%{shortcommit6}.tar.gz
 Source7:        https://github.com/rohitsangwan01/xreal_one_driver/archive/%{commit7}.tar.gz#/xreal_one_driver-%{shortcommit7}.tar.gz
-Source8:        %{name}-wrapper
-Source9:        99-%{name}.rules
-Source10:       com.xronlinux.XRLinuxDriver.metainfo.xml
-Source11:       com.xronlinux.XRLinuxDriver.png
+Source8:        https://github.com/wheaney/RayNeo-Air-3S-Pro-OpenVR/archive/%{commit8}.tar.gz#/RayNeo-Air-3S-Pro-OpenVR-%{shortcommit8}.tar.gz
+Source9:        %{name}-wrapper
+Source10:       99-%{name}.rules
+Source11:       com.xronlinux.XRLinuxDriver.metainfo.xml
+Source12:       com.xronlinux.XRLinuxDriver.png
 Patch0:         %{name}-no-submodule-update.patch
 
 BuildRequires:  cargo
@@ -57,6 +61,7 @@ BuildRequires:  cargo-rpm-macros
 BuildRequires:  chrpath
 BuildRequires:  cmake
 BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  libappstream-glib
 BuildRequires:  libatomic
 BuildRequires:  python3
@@ -84,9 +89,8 @@ reads the head tracking data from the glasses and makes it available to the
 Breezy Desktop GNOME Shell extension and KWin effect, and can also output it as
 mouse or joystick movements.
 
-The VITURE, Rokid and TCL/RayNeo support relies on the proprietary SDKs from
-the respective vendors. Rokid and TCL/RayNeo glasses are supported only on
-x86_64.
+The VITURE and Rokid support relies on the proprietary SDKs from the
+respective vendors. Rokid glasses are supported only on x86_64.
 
 %prep
 %autosetup -p1 -n XRLinuxDriver-%{version}
@@ -94,7 +98,8 @@ x86_64.
 mkdir -p modules/xrealInterfaceLibrary/interface_lib/modules/hidapi \
     modules/xrDeviceKit/modules/Fusion \
     modules/xrealAirDeviceKit \
-    modules/xrealOneDeviceKit/modules/xreal_one_driver
+    modules/xrealOneDeviceKit/modules/xreal_one_driver \
+    modules/RayNeo-Air-3S-Pro-OpenVR
 tar -xzf %{SOURCE1} --strip-components=1 -C modules/xrealInterfaceLibrary
 tar -xzf %{SOURCE2} --strip-components=1 -C modules/xrealInterfaceLibrary/interface_lib/modules/hidapi
 tar -xzf %{SOURCE3} --strip-components=1 -C modules/xrDeviceKit
@@ -102,11 +107,13 @@ tar -xzf %{SOURCE4} --strip-components=1 -C modules/xrDeviceKit/modules/Fusion
 tar -xzf %{SOURCE5} --strip-components=1 -C modules/xrealAirDeviceKit
 tar -xzf %{SOURCE6} --strip-components=1 -C modules/xrealOneDeviceKit
 tar -xzf %{SOURCE7} --strip-components=1 -C modules/xrealOneDeviceKit/modules/xreal_one_driver
+tar -xzf %{SOURCE8} --strip-components=1 -C modules/RayNeo-Air-3S-Pro-OpenVR
 
 cp modules/xrealInterfaceLibrary/LICENSE.md LICENSE.xrealInterfaceLibrary.md
 cp modules/xrealInterfaceLibrary/interface_lib/modules/hidapi/LICENSE.txt LICENSE.hidapi.txt
 cp modules/xrDeviceKit/modules/Fusion/LICENSE.md LICENSE.Fusion.md
 cp modules/xrealOneDeviceKit/modules/xreal_one_driver/LICENSE LICENSE.xreal_one_driver
+cp modules/RayNeo-Air-3S-Pro-OpenVR/LICENSE LICENSE.RayNeo-Air-3S-Pro-OpenVR
 
 pushd modules/xrealOneDeviceKit/modules/xreal_one_driver
 %cargo_prep
@@ -135,16 +142,16 @@ mkdir -p %{buildroot}%{_bindir} %{buildroot}%{_libdir}/%{name}
 install -p -m 0755 %{_vpath_builddir}/xrDriver %{buildroot}%{_libdir}/%{name}/
 install -p -m 0755 lib/%{_target_cpu}/viture/lib{carina_vio,glasses}.so %{buildroot}%{_libdir}/%{name}/
 %ifarch x86_64
-install -p -m 0755 lib/x86_64/lib{GlassSDK,RayNeoXRMiniSDK}.so lib/x86_64/viture/libopencv_*.so.4.2 \
+install -p -m 0755 lib/x86_64/libGlassSDK.so lib/x86_64/viture/libopencv_*.so.4.2 \
     %{buildroot}%{_libdir}/%{name}/
 %endif
 
-sed -e 's|INSTALL_DIR|%{_libdir}/%{name}|g' %{SOURCE8} > %{buildroot}%{_bindir}/xrDriver
+sed -e 's|INSTALL_DIR|%{_libdir}/%{name}|g' %{SOURCE9} > %{buildroot}%{_bindir}/xrDriver
 chmod 0755 %{buildroot}%{_bindir}/xrDriver
 install -p -m 0755 bin/xr_driver_cli bin/xr_driver_logs %{buildroot}%{_bindir}/
 
 mkdir -p %{buildroot}%{_udevrulesdir}
-install -p -m 0644 udev/*.rules %{SOURCE9} %{buildroot}%{_udevrulesdir}/
+install -p -m 0644 udev/*.rules %{SOURCE10} %{buildroot}%{_udevrulesdir}/
 
 mkdir -p %{buildroot}%{_modulesloaddir}
 echo uinput > %{buildroot}%{_modulesloaddir}/%{name}.conf
@@ -152,10 +159,10 @@ echo uinput > %{buildroot}%{_modulesloaddir}/%{name}.conf
 sed -i -e '/^Environment=/d' -e 's|{bin_dir}|%{_bindir}|g' systemd/%{name}.service
 install -p -m 0644 -D systemd/%{name}.service %{buildroot}%{_userunitdir}/%{name}.service
 
-install -p -m 0644 -D %{SOURCE10} %{buildroot}%{_metainfodir}/com.xronlinux.XRLinuxDriver.metainfo.xml
-install -p -m 0644 -D %{SOURCE11} %{buildroot}%{_datadir}/pixmaps/com.xronlinux.XRLinuxDriver.png
+install -p -m 0644 -D %{SOURCE11} %{buildroot}%{_metainfodir}/com.xronlinux.XRLinuxDriver.metainfo.xml
+install -p -m 0644 -D %{SOURCE12} %{buildroot}%{_datadir}/pixmaps/com.xronlinux.XRLinuxDriver.png
 %ifnarch x86_64
-sed -i -e '/usb:v04D2/d' -e '/usb:v1BBB/d' %{buildroot}%{_metainfodir}/com.xronlinux.XRLinuxDriver.metainfo.xml
+sed -i -e '/usb:v04D2/d' %{buildroot}%{_metainfodir}/com.xronlinux.XRLinuxDriver.metainfo.xml
 %endif
 
 %check
@@ -171,7 +178,7 @@ appstream-util validate --nonet %{buildroot}%{_metainfodir}/com.xronlinux.XRLinu
 %systemd_user_postun_with_restart %{name}.service
 
 %files
-%license LICENSE LICENSE.xrealInterfaceLibrary.md LICENSE.hidapi.txt LICENSE.Fusion.md LICENSE.xreal_one_driver
+%license LICENSE LICENSE.xrealInterfaceLibrary.md LICENSE.hidapi.txt LICENSE.Fusion.md LICENSE.xreal_one_driver LICENSE.RayNeo-Air-3S-Pro-OpenVR
 %doc README.md
 %{_bindir}/xrDriver
 %{_bindir}/xr_driver_cli
@@ -189,6 +196,11 @@ appstream-util validate --nonet %{buildroot}%{_metainfodir}/com.xronlinux.XRLinu
 %{_userunitdir}/%{name}.service
 
 %changelog
+* Thu Dec 10 2026 Simone Caronni <negativo17@gmail.com> - 2.12.1-1
+- Update to 2.12.1.
+- TCL/RayNeo glasses are now supported through an open source library, also on
+  aarch64.
+
 * Wed Oct 21 2026 Simone Caronni <negativo17@gmail.com> - 2.11.9-3
 - Add AppStream metadata.
 - Do not start the driver for other Rokid and TCL devices.

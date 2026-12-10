@@ -11,7 +11,7 @@
   <icon type="local">/usr/share/pixmaps/com.xronlinux.XRLinuxDriver.png</icon>
   <description>
     <p>User space driver for XR glasses from VITURE, XREAL, Rokid and TCL/RayNeo. It reads the head tracking data from the glasses and makes it available to the Breezy Desktop GNOME Shell extension and KWin effect, and can also output it as mouse or joystick movements.</p>
-    <p>The VITURE, Rokid and TCL/RayNeo support relies on the proprietary SDKs from the respective vendors.</p>
+    <p>The VITURE and Rokid support relies on the proprietary SDKs from the respective vendors.</p>
   </description>
   <keywords>
     <keyword>AR</keyword>
@@ -37,6 +37,7 @@
     <modalias>usb:v04D2p2002*</modalias>
     <modalias>usb:v04D2p2180*</modalias>
     <modalias>usb:v1BBBpAF50*</modalias>
+    <modalias>usb:v3941pAF50*</modalias>
   </provides>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later AND LicenseRef-proprietary</project_license>
