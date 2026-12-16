@@ -20,7 +20,7 @@
 %global commit7 3e912315ec16e94e9a47688770d649cfef293624
 %global shortcommit7 %(c=%{commit7}; echo ${c:0:7})
 # modules/RayNeo-Air-3S-Pro-OpenVR
-%global commit8 1e934369bcdcf69995b215d985bfa4dd3c2c66ef
+%global commit8 7ab5c7a9cb600d5f2e2a37f82f254c00fe2ec7b2
 %global shortcommit8 %(c=%{commit8}; echo ${c:0:7})
 
 # Prebuilt vendor SDKs and their dependencies are private to the driver
@@ -31,7 +31,7 @@
 %undefine _cmake_generator
 
 Name:           xr-driver
-Version:        2.12.1
+Version:        2.12.2
 Release:        1%{?dist}
 Summary:        User space driver for XR glasses
 # The VITURE and Rokid SDKs are prebuilt binaries, each under its own
@@ -196,6 +196,9 @@ appstream-util validate --nonet %{buildroot}%{_metainfodir}/com.xronlinux.XRLinu
 %{_userunitdir}/%{name}.service
 
 %changelog
+* Wed Dec 16 2026 Simone Caronni <negativo17@gmail.com> - 2.12.2-1
+- Update to 2.12.2.
+
 * Thu Dec 10 2026 Simone Caronni <negativo17@gmail.com> - 2.12.1-1
 - Update to 2.12.1.
 - TCL/RayNeo glasses are now supported through an open source library, also on
